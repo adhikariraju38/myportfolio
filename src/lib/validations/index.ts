@@ -20,6 +20,7 @@ const statInput = z.object({
   value: z.number(),
   suffix: z.string().max(8).default(""),
   orderIndex: z.number().int().nonnegative().default(0),
+  source: z.enum(["manual", "years", "publications"]).default("manual"),
 });
 
 export const aboutUpdateSchema = z
@@ -78,12 +79,20 @@ export const navReorderSchema = z.object({
 });
 
 // Experience
+const monthString = z
+  .string()
+  .regex(/^(\d{4}-(0[1-9]|1[0-2]))?$/, "Use a month, e.g. 2026-11")
+  .default("");
 const experienceType = z.enum(["full-time", "remote", "freelance", "contract", "internship"]);
 export const experienceCreateSchema = z.object({
   company: z.string().min(1).max(120),
   role: z.string().min(1).max(120),
   location: z.string().max(120).default(""),
   period: z.string().max(80).default(""),
+  startDate: monthString,
+  endDate: monthString,
+  showOnCv: z.boolean().default(true),
+  cvBulletCount: z.number().int().min(0).max(20).default(4),
   type: experienceType.default("full-time"),
   bullets: z.array(z.string().min(1)).default([]),
   tech: z.array(z.string()).default([]),
@@ -130,6 +139,8 @@ export const projectCreateSchema = z.object({
   coverImage: mediaRefSchema,
   orderIndex: z.number().int().nonnegative().default(0),
   isPublished: z.boolean().default(true),
+  showOnCv: z.boolean().default(true),
+  showOnGithub: z.boolean().default(true),
 });
 export const projectUpdateSchema = projectCreateSchema.partial();
 
@@ -140,6 +151,7 @@ export const publicationCreateSchema = z.object({
   venue: z.string().min(1).max(280),
   year: z.string().min(1).max(20),
   doi: z.string().max(120).default(""),
+  status: z.string().max(40).default(""),
   description: z.string().max(2000).default(""),
   orderIndex: z.number().int().nonnegative().default(0),
   isVisible: z.boolean().default(true),
@@ -237,6 +249,38 @@ export const uploadSchema = z.object({
   contentType: z.string().min(1).max(120),
   size: z.number().int().positive(),
 });
+
+// Profile sync
+export const profileSyncActionSchema = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("sync-github") }),
+  z.object({
+    action: z.literal("confirm-cards"),
+    keys: z.array(z.string().min(1).max(200)).min(1).max(200),
+  }),
+]);
+
+// Agent API: many changes in one request
+export const agentRequestSchema = z
+  .object({
+    dryRun: z.boolean().default(false),
+    operations: z
+      .array(
+        z
+          .object({
+            resource: z.string(),
+            action: z.enum(["create", "update", "delete"]),
+            id: objectIdString.optional(),
+            data: z.record(z.unknown()).default({}),
+          })
+          .strict(),
+      )
+      .max(200)
+      .default([]),
+    /** LinkedIn cards the owner has confirmed pasting, or "all". */
+    confirmLinkedIn: z.union([z.literal("all"), z.array(z.string().max(200)).max(200)]).optional(),
+  })
+  .strict();
+export type AgentRequest = z.infer<typeof agentRequestSchema>;
 
 /**
  * Run a Zod schema and return first-error-per-field for inline form display.

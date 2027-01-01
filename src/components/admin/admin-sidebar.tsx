@@ -16,6 +16,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
     title: "Site",
     items: [
       { href: "/admin", label: "Dashboard" },
+      { href: "/admin/profile-sync", label: "Profile Sync" },
       { href: "/admin/settings", label: "Settings" },
       { href: "/admin/navigation", label: "Navigation" },
       { href: "/admin/sections", label: "Section Order" },

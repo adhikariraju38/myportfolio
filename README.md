@@ -132,6 +132,26 @@ src/
     └── public.ts              # serialized doc shapes for public components
 ```
 
+## One profile, synced everywhere
+
+The database is the only place profile facts are edited. From it come:
+
+| Output | When it updates |
+|---|---|
+| The site and `/cv.pdf` | On save (the CV within a minute) |
+| GitHub profile README | Committed after each save, in production only, with a daily retry |
+| LinkedIn | By hand: `/admin/profile-sync` lists what changed, ready to copy |
+
+Scripts and AI agents can edit content through `/api/agent/profile`:
+
+```bash
+npm run profile -- get                         # current content as JSON
+npm run profile -- apply changes.json          # dry run
+npm run profile -- apply changes.json --save   # save everything, or nothing if one change fails
+```
+
+See `.env.example` for the tokens these need. `npm test` covers the generators and sync logic.
+
 ## Migration history
 
 See [`docs/phases/`](docs/phases/) for the phase-by-phase migration plan from the original static `lib/data.ts` portfolio to this CMS-driven version. Each phase doc has its task list, prereqs, testing checklist, and notes.

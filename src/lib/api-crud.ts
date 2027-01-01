@@ -1,5 +1,5 @@
 import "server-only";
-import type { NextRequest } from "next/server";
+import { after, type NextRequest } from "next/server";
 import { revalidateTag } from "next/cache";
 import { asc, eq, type SQL } from "drizzle-orm";
 import type { ZodSchema } from "zod";
@@ -13,6 +13,7 @@ import {
 import { db } from "@/lib/db";
 import { serialize } from "@/lib/db/serialize";
 import { CACHE_TAGS } from "@/lib/cache-tags";
+import { syncReadme } from "@/lib/profile/sync";
 
 // The CRUD helpers are generic over the Drizzle table. Precise typing across
 // arbitrary tables adds no real safety here (the route configs keep type info),
@@ -40,9 +41,12 @@ function defaultOrder(t: AnyTable): SQL[] {
   return [asc(t.orderIndex), asc(t.createdAt)];
 }
 
-function bumpTags(tags: readonly Tag[]): void {
-  for (const t of tags) revalidateTag(t, "max");
-  revalidateTag(CACHE_TAGS.all, "max");
+export function bumpTags(tags: readonly Tag[]): void {
+  // Expire at once rather than serving the old page to the next visitor.
+  for (const t of tags) revalidateTag(t, { expire: 0 });
+  revalidateTag(CACHE_TAGS.all, { expire: 0 });
+  // Runs after the response is sent, so saving stays fast.
+  after(syncReadme);
 }
 
 function isUniqueViolation(err: unknown): boolean {

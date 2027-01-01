@@ -51,5 +51,6 @@ export const queryKeys = {
     list: () => ["users"] as const,
     detail: (id: string) => ["users", id] as const,
   },
+  profileSync: () => ["profile-sync"] as const,
   media: () => ["media"] as const,
 } as const;

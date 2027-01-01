@@ -80,6 +80,13 @@ export interface AboutStat {
   value: number;
   suffix?: string;
   orderIndex?: number;
+  /** "years" and "publications" are filled in from live data, so they can't go stale. */
+  source?: "manual" | "years" | "publications";
+}
+
+/** One copy-paste card on the Profile Sync page, as last confirmed on LinkedIn. */
+export interface SyncSnapshot {
+  [cardKey: string]: { title: string; fields: { label: string; value: string }[] };
 }
 
 export interface ContributionItem {
@@ -205,6 +212,12 @@ export const siteSettings = pgTable("site_settings", {
   brandShort: text("brand_short").notNull().default("RKY"),
   brandFull: text("brand_full").notNull().default(""),
   tagline: text("tagline").notNull().default(""),
+  // Shared profile facts. Other text can reference these as {title}, {headline}
+  // and {years}, so each one is edited in a single place.
+  jobTitle: text("job_title").notNull().default(""),
+  headline: text("headline").notNull().default(""),
+  yearsExperience: text("years_experience").notNull().default(""),
+  readmeFooter: text("readme_footer").notNull().default(""),
   logoImage: jsonb("logo_image").$type<MediaRef>().notNull().default({}),
 
   // SEO + base
@@ -354,7 +367,14 @@ export const experiences = pgTable(
     company: text("company").notNull(),
     role: text("role").notNull(),
     location: text("location").notNull().default(""),
+    /** Free text, only shown when `startDate` is empty. */
     period: text("period").notNull().default(""),
+    /** "YYYY-MM". An empty `endDate` with a `startDate` means "Present". */
+    startDate: text("start_date").notNull().default(""),
+    endDate: text("end_date").notNull().default(""),
+    showOnCv: boolean("show_on_cv").notNull().default(true),
+    /** How many bullets, from the top, go on the CV. */
+    cvBulletCount: integer("cv_bullet_count").notNull().default(4),
     type: experienceTypeEnum("type").notNull().default("full-time"),
     bullets: text("bullets").array().notNull().default(emptyTextArray),
     tech: text("tech").array().notNull().default(emptyTextArray),
@@ -407,6 +427,8 @@ export const projects = pgTable(
     coverImage: jsonb("cover_image").$type<MediaRef>().notNull().default({}),
     orderIndex: integer("order_index").notNull().default(0),
     isPublished: boolean("is_published").notNull().default(true),
+    showOnCv: boolean("show_on_cv").notNull().default(true),
+    showOnGithub: boolean("show_on_github").notNull().default(true),
     ...timestamps(),
   },
   (t) => [index("projects_order_idx").on(t.orderIndex, t.createdAt)],
@@ -423,6 +445,8 @@ export const publications = pgTable(
     venue: text("venue").notNull(),
     year: text("year").notNull(),
     doi: text("doi").notNull().default(""),
+    /** e.g. "Published", "Accepted". */
+    status: text("status").notNull().default(""),
     description: text("description").notNull().default(""),
     orderIndex: integer("order_index").notNull().default(0),
     isVisible: boolean("is_visible").notNull().default(true),
@@ -530,6 +554,19 @@ export const media = pgTable(
   },
   (t) => [index("media_created_idx").on(t.createdAt)],
 );
+
+// ─── Profile sync (GitHub README + LinkedIn checklist) ───────────────────────
+
+export const syncState = pgTable("sync_state", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  /** "github" or "linkedin" */
+  key: text("key").notNull().unique(),
+  status: text("status").notNull().default(""),
+  message: text("message").notNull().default(""),
+  snapshot: jsonb("snapshot").$type<SyncSnapshot>().notNull().default({}),
+  syncedAt: timestamp("synced_at", { withTimezone: true }),
+  ...timestamps(),
+});
 
 // ─── Inferred types ──────────────────────────────────────────────────────────
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api-client";
+import { useProfileSyncQuery } from "@/hooks/use-admin-data";
 import { SkeletonCard } from "@/components/shared/skeleton";
 
 type ListResult<T = Record<string, unknown>> = T[];
@@ -40,12 +41,29 @@ function StatCard({ label, value }: { label: string; value: string | number }) {
 
 export default function AdminDashboardPage() {
   const { data, isLoading } = useCounts();
+  const { data: sync } = useProfileSyncQuery();
+  const pending = sync?.cards.filter((c) => c.state !== "current").length ?? 0;
   return (
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-2xl font-bold text-text">Dashboard</h1>
         <p className="text-sm text-text-secondary">Edit any section to update the public site.</p>
       </div>
+      {sync && (sync.github.status === "failed" || pending > 0) && (
+        <Link
+          href="/admin/profile-sync"
+          className="block rounded-xl border border-accent/30 bg-accent-soft p-4 text-sm text-text transition-colors hover:border-accent/60"
+        >
+          {sync.github.status === "failed" && (
+            <p>GitHub README is out of date. {sync.github.message}</p>
+          )}
+          {pending > 0 && (
+            <p>
+              {pending} LinkedIn {pending === 1 ? "item needs" : "items need"} updating.
+            </p>
+          )}
+        </Link>
+      )}
       {isLoading || !data ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
@@ -65,6 +83,7 @@ export default function AdminDashboardPage() {
         <h2 className="mb-3 font-display text-base font-semibold text-text">Quick actions</h2>
         <div className="flex flex-wrap gap-2">
           {[
+            ["/admin/profile-sync", "Profile Sync"],
             ["/admin/settings", "Site Settings"],
             ["/admin/hero", "Edit Hero"],
             ["/admin/projects", "Projects"],

@@ -9,6 +9,7 @@ import {
   AdminButton,
   AdminInput,
   AdminLabel,
+  AdminSelect,
   AdminTextarea,
 } from "@/components/ui/admin-input";
 import { SkeletonForm } from "@/components/shared/skeleton";
@@ -18,6 +19,7 @@ interface Stat {
   label: string;
   value: number;
   suffix?: string;
+  source?: "manual" | "years" | "publications";
 }
 
 type About = Record<string, unknown>;
@@ -105,7 +107,7 @@ export default function AboutPage() {
           <p className="mb-2 text-xs font-medium text-text-secondary">Stats</p>
           <div className="space-y-2">
             {stats.map((s, i) => (
-              <div key={i} className="grid items-end gap-2 md:grid-cols-[2fr_1fr_1fr_auto]">
+              <div key={i} className="grid items-end gap-2 md:grid-cols-[2fr_1.5fr_1fr_1fr_auto]">
                 <div>
                   <AdminLabel>Label</AdminLabel>
                   <AdminInput
@@ -118,10 +120,26 @@ export default function AboutPage() {
                   />
                 </div>
                 <div>
+                  <AdminLabel>Source</AdminLabel>
+                  <AdminSelect
+                    value={s.source ?? "manual"}
+                    onChange={(e) => {
+                      const arr = [...stats];
+                      arr[i] = { ...s, source: e.target.value as Stat["source"] };
+                      set("stats", arr);
+                    }}
+                  >
+                    <option value="manual">Typed here</option>
+                    <option value="years">Years (Settings)</option>
+                    <option value="publications">Visible papers</option>
+                  </AdminSelect>
+                </div>
+                <div>
                   <AdminLabel>Value</AdminLabel>
                   <AdminInput
                     type="number"
                     step="0.1"
+                    disabled={Boolean(s.source) && s.source !== "manual"}
                     value={s.value}
                     onChange={(e) => {
                       const arr = [...stats];
@@ -133,6 +151,7 @@ export default function AboutPage() {
                 <div>
                   <AdminLabel>Suffix</AdminLabel>
                   <AdminInput
+                    disabled={Boolean(s.source) && s.source !== "manual"}
                     value={s.suffix ?? ""}
                     onChange={(e) => {
                       const arr = [...stats];

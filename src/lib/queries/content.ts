@@ -1,6 +1,6 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, count, desc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   heroContent,
@@ -15,9 +15,12 @@ import {
   awards,
   certifications,
   communityInvolvements,
+  siteSettings,
+  type AboutStat,
 } from "@/lib/db/schema";
 import { serialize } from "@/lib/db/serialize";
 import { CACHE_TAGS } from "@/lib/cache-tags";
+import { formatPeriod, resolveTokens, type ProfileTokens } from "@/lib/profile/format";
 
 type Row = Record<string, unknown>;
 
@@ -51,6 +54,32 @@ async function safeMany<T>(fn: () => Promise<T[]>, scope: string): Promise<T[]> 
 const cached = <T>(fn: () => Promise<T>, key: string, tag: string): (() => Promise<T>) =>
   unstable_cache(fn, [key, "pg"], { tags: [tag, CACHE_TAGS.all], revalidate: 300 });
 
+async function getTokens(): Promise<ProfileTokens> {
+  const [row] = await db
+    .select({
+      title: siteSettings.jobTitle,
+      headline: siteSettings.headline,
+      years: siteSettings.yearsExperience,
+    })
+    .from(siteSettings)
+    .where(eq(siteSettings.key, "default"))
+    .limit(1);
+  return row ?? { title: "", headline: "", years: "" };
+}
+
+/** Fills stats that follow live data, e.g. "2+" years or the number of visible papers. */
+async function resolveStats(stats: AboutStat[], tokens: ProfileTokens): Promise<AboutStat[]> {
+  const [papers] = stats.some((s) => s.source === "publications")
+    ? await db.select({ n: count() }).from(publications).where(eq(publications.isVisible, true))
+    : [];
+  const years = /^(\d+(?:\.\d+)?)(.*)$/.exec(tokens.years.trim());
+  return stats.map((s) => {
+    if (s.source === "publications" && papers) return { ...s, value: papers.n, suffix: "" };
+    if (s.source === "years" && years) return { ...s, value: Number(years[1]), suffix: years[2] };
+    return s;
+  });
+}
+
 export const getHero = cached(
   () =>
     safeOne(async () => {
@@ -59,7 +88,7 @@ export const getHero = cached(
         .from(heroContent)
         .where(eq(heroContent.key, "default"))
         .limit(1);
-      return row ? (serialize(row as Row) as Row) : null;
+      return row ? resolveTokens(serialize(row as Row) as Row, await getTokens()) : null;
     }, "hero"),
   "hero",
   CACHE_TAGS.hero,
@@ -73,7 +102,10 @@ export const getAbout = cached(
         .from(aboutContent)
         .where(eq(aboutContent.key, "default"))
         .limit(1);
-      return row ? (serialize(row as Row) as Row) : null;
+      if (!row) return null;
+      const tokens = await getTokens();
+      const stats = await resolveStats(row.stats, tokens);
+      return resolveTokens(serialize({ ...row, stats } as Row) as Row, tokens);
     }, "about"),
   "about",
   CACHE_TAGS.about,
@@ -101,7 +133,7 @@ export const getExperiences = cached(
         .from(experiences)
         .where(eq(experiences.isVisible, true))
         .orderBy(asc(experiences.orderIndex), asc(experiences.createdAt));
-      return serialize(rows as Row[]) as Row[];
+      return serialize(rows.map((r) => ({ ...r, period: formatPeriod(r) })) as Row[]) as Row[];
     }, "experiences"),
   "experiences",
   CACHE_TAGS.experiences,
@@ -148,7 +180,7 @@ export const getPublications = cached(
         .select()
         .from(publications)
         .where(eq(publications.isVisible, true))
-        .orderBy(desc(publications.year), asc(publications.orderIndex));
+        .orderBy(asc(publications.orderIndex), desc(publications.year));
       return serialize(rows as Row[]) as Row[];
     }, "publications"),
   "publications",
