@@ -52,6 +52,11 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      // Built from admin settings, so never let the CDN hold on to an old copy.
+      {
+        source: "/:file(sitemap\\.xml|robots\\.txt)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }],
+      },
       {
         source: "/api/media/:id",
         headers: [
@@ -64,6 +69,10 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/api/admin/:path*",
+        headers: [{ key: "Cache-Control", value: "no-store" }],
+      },
+      {
+        source: "/api/auth/:path*",
         headers: [{ key: "Cache-Control", value: "no-store" }],
       },
     ];
