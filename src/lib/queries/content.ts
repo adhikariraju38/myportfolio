@@ -180,7 +180,7 @@ export const getPublications = cached(
         .select()
         .from(publications)
         .where(eq(publications.isVisible, true))
-        .orderBy(desc(publications.year), asc(publications.orderIndex));
+        .orderBy(asc(publications.orderIndex), desc(publications.year));
       return serialize(rows as Row[]) as Row[];
     }, "publications"),
   "publications",

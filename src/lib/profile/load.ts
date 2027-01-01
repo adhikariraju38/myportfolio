@@ -60,7 +60,7 @@ export async function loadProfile(q: Pick<typeof db, "select"> = db): Promise<Pr
         .select()
         .from(publications)
         .where(eq(publications.isVisible, true))
-        .orderBy(desc(publications.year), asc(publications.orderIndex)),
+        .orderBy(asc(publications.orderIndex), desc(publications.year)),
       q
         .select()
         .from(openSourceContributions)
