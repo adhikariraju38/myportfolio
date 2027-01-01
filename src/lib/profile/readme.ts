@@ -174,8 +174,7 @@ export function buildReadme(p: Profile): string {
   }
 
   if (user) {
-    const stats = "https://github-readme-stats-sigma-five.vercel.app/api";
-    const theme = "theme=tokyonight&hide_border=true";
+    const cards = "https://github-profile-summary-cards.vercel.app/api/cards";
     sections.push(
       [
         "### GitHub Stats",
@@ -183,13 +182,13 @@ export function buildReadme(p: Profile): string {
         `<div align="center">`,
         "",
         `<a href="https://github.com/${user}">`,
-        `  <img src="${stats}?username=${user}&show_icons=true&${theme}&count_private=true" height="170" alt="GitHub Stats" />`,
+        `  <img src="${cards}/stats?username=${user}&theme=tokyonight" height="180" alt="GitHub Stats" />`,
         `</a>`,
         `<a href="https://github.com/${user}">`,
-        `  <img src="${stats}/top-langs/?username=${user}&layout=compact&${theme}&langs_count=8" height="170" alt="Top Languages" />`,
+        `  <img src="${cards}/repos-per-language?username=${user}&theme=tokyonight" height="180" alt="Top Languages" />`,
         `</a>`,
         "",
-        `<img src="https://streak-stats.demolab.com/?user=${user}&${theme}" width="700" alt="GitHub Streak" />`,
+        `<img src="https://streak-stats.demolab.com/?user=${user}&theme=tokyonight&hide_border=true" width="700" alt="GitHub Streak" />`,
         "",
         `</div>`,
       ].join("\n"),
