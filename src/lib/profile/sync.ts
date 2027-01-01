@@ -12,7 +12,7 @@ function target(): { token: string; repo: string } | null {
   // Previews and local development share the live database, so only the
   // production deployment may write to the public README.
   if (process.env.VERCEL_ENV !== "production") return null;
-  const token = process.env.GITHUB_README_TOKEN;
+  const token = process.env.VERCEL_GITHUB_FINE_GRAINED_TOKEN;
   const repo = process.env.GITHUB_README_REPO;
   return token && repo ? { token, repo } : null;
 }
