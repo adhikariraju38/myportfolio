@@ -43,7 +43,7 @@ export default function HeroPage() {
     setDraft((d) => ({ ...d, [k]: v }));
     setErrors((e) => (e[k] ? { ...e, [k]: undefined as unknown as string } : e));
   };
-  const cta = (k: "primaryCta" | "secondaryCta") => (draft[k] as Record<string, string>) ?? {};
+  const cta = (k: "primaryCta" | "secondaryCta" | "tertiaryCta") => (draft[k] as Record<string, string>) ?? {};
 
   const handleSave = () => {
     const next: Record<string, string> = {};
@@ -128,6 +128,22 @@ export default function HeroPage() {
             onChange={(e) =>
               set("secondaryCta", { ...cta("secondaryCta"), href: e.target.value })
             }
+          />
+        </div>
+        <div>
+          <AdminLabel>Third button label (optional)</AdminLabel>
+          <AdminInput
+            value={cta("tertiaryCta").label ?? ""}
+            placeholder="View CV"
+            onChange={(e) => set("tertiaryCta", { ...cta("tertiaryCta"), label: e.target.value })}
+          />
+        </div>
+        <div>
+          <AdminLabel>Third button href</AdminLabel>
+          <AdminInput
+            value={cta("tertiaryCta").href ?? ""}
+            placeholder="/cv.pdf"
+            onChange={(e) => set("tertiaryCta", { ...cta("tertiaryCta"), href: e.target.value })}
           />
         </div>
         <div className="flex items-center gap-2 md:col-span-2">

@@ -15,6 +15,13 @@
       "when": 1798817444414,
       "tag": "0001_profile_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798819727822,
+      "tag": "0002_hero_third_button",
+      "breakpoints": true
     }
   ]
 }

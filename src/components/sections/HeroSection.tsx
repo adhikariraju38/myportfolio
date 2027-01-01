@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { ArrowDown, ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowRight, FileText } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { DynamicHeroCanvas } from "@/components/3d/SceneLoaders";
 import { usePerformance } from "@/hooks/usePerformanceTier";
@@ -59,6 +59,10 @@ export function HeroSection({ hero, particleDensity = 100 }: HeroSectionProps) {
   const show3DCanvas = enable3d && show3D;
   const primary = hero.primaryCta ?? {};
   const secondary = hero.secondaryCta ?? {};
+  const tertiary = hero.tertiaryCta ?? {};
+  // Pages and files, such as the CV, open in a new tab; "#section" links scroll.
+  const newTab = (href: string) =>
+    href.startsWith("#") ? {} : { target: "_blank", rel: "noopener noreferrer" };
 
   return (
     <section
@@ -157,6 +161,17 @@ export function HeroSection({ hero, particleDensity = 100 }: HeroSectionProps) {
               variant="secondary"
             >
               {secondary.label}
+            </Button>
+          )}
+          {tertiary.label && tertiary.href && (
+            <Button
+              href={tertiary.href}
+              {...newTab(tertiary.href)}
+              onClick={(e) => handleCTAClick(e, tertiary.href!)}
+              variant="secondary"
+              iconRight={<FileText size={16} className="shrink-0" />}
+            >
+              {tertiary.label}
             </Button>
           )}
         </div>

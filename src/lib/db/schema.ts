@@ -327,6 +327,7 @@ export const heroContent = pgTable("hero_content", {
   tagline: text("tagline").notNull().default(""),
   primaryCta: jsonb("primary_cta").$type<Cta>().notNull().default({ label: "", href: "" }),
   secondaryCta: jsonb("secondary_cta").$type<Cta>().notNull().default({ label: "", href: "" }),
+  tertiaryCta: jsonb("tertiary_cta").$type<Cta>().notNull().default({ label: "", href: "" }),
   enable3dCanvas: boolean("enable_3d_canvas").notNull().default(true),
   ...timestamps(),
 });
