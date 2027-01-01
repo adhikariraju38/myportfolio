@@ -39,6 +39,10 @@ export const siteSettingsUpdateSchema = z
     brandShort: z.string().min(1).max(20),
     brandFull: z.string().max(120),
     tagline: z.string().max(280),
+    jobTitle: z.string().max(100),
+    headline: z.string().max(220),
+    yearsExperience: z.string().max(20),
+    readmeFooter: z.string().max(200),
     logoImage: mediaRefSchema,
 
     siteUrl: z.string().url().or(z.literal("")),

@@ -22,6 +22,7 @@ interface Publication {
   venue: string;
   year: string;
   doi?: string;
+  status?: string;
   description?: string;
   orderIndex: number;
   isVisible: boolean;
@@ -89,12 +90,13 @@ function Form({
   const [venue, setVenue] = useState(initial?.venue ?? "");
   const [year, setYear] = useState(initial?.year ?? "");
   const [doi, setDoi] = useState(initial?.doi ?? "");
+  const [status, setStatus] = useState(initial?.status ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [isVisible, setIsVisible] = useState(initial?.isVisible ?? true);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const submit = () => {
-    const body = { title, authors, venue, year, doi, description, isVisible };
+    const body = { title, authors, venue, year, doi, status, description, isVisible };
     const errs = fieldErrors(publicationCreateSchema, body);
     if (Object.keys(errs).length) {
       setErrors(errs);
@@ -126,9 +128,18 @@ function Form({
           <AdminLabel>Year</AdminLabel>
           <AdminInput value={year} error={errors.year} onChange={(e) => setYear(e.target.value)} />
         </div>
-        <div className="md:col-span-2">
+        <div>
           <AdminLabel>DOI</AdminLabel>
-          <AdminInput value={doi} onChange={(e) => setDoi(e.target.value)} />
+          <AdminInput value={doi} placeholder="10.1234/abcd" onChange={(e) => setDoi(e.target.value)} />
+        </div>
+        <div>
+          <AdminLabel>Status</AdminLabel>
+          <AdminInput
+            value={status}
+            error={errors.status}
+            placeholder="Published, Accepted…"
+            onChange={(e) => setStatus(e.target.value)}
+          />
         </div>
         <div className="md:col-span-2">
           <AdminLabel>Description</AdminLabel>

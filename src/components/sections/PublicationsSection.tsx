@@ -63,7 +63,10 @@ export function PublicationsSection({ publications }: PublicationsSectionProps) 
                     </span>
                   </div>
                   <p className="mt-1 text-sm text-text-tertiary">{pub.authors}</p>
-                  <p className="mt-1 text-sm font-medium text-accent-emerald">{pub.venue}</p>
+                  <p className="mt-1 text-sm font-medium text-accent-emerald">
+                    {pub.venue}
+                    {pub.status && <span className="text-text-tertiary"> · {pub.status}</span>}
+                  </p>
                   {pub.description && (
                     <p className="mt-2 text-sm leading-relaxed text-text-secondary">{pub.description}</p>
                   )}

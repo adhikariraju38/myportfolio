@@ -146,6 +146,43 @@ export default function SettingsPage() {
       <div className="rounded-xl border border-border bg-bg-secondary p-5">
         {tab === "Branding" && (
           <div className="grid gap-4 md:grid-cols-2">
+            <p className="text-sm text-text-secondary md:col-span-2">
+              The next three are used everywhere. Write {"{title}"}, {"{headline}"} or {"{years}"} in
+              any other text on the site and it is filled in from here.
+            </p>
+            <Field label="Job title {title}">
+              <AdminInput
+                value={(draft.jobTitle as string) ?? ""}
+                maxLength={100}
+                onChange={(e) => set("jobTitle", e.target.value)}
+              />
+            </Field>
+            <Field label="Years of experience {years}">
+              <AdminInput
+                value={(draft.yearsExperience as string) ?? ""}
+                maxLength={20}
+                placeholder="2+"
+                onChange={(e) => set("yearsExperience", e.target.value)}
+              />
+            </Field>
+            <div className="md:col-span-2">
+              <Field label="Headline {headline} (CV, GitHub, LinkedIn)">
+                <AdminInput
+                  value={(draft.headline as string) ?? ""}
+                  maxLength={220}
+                  onChange={(e) => set("headline", e.target.value)}
+                />
+              </Field>
+            </div>
+            <div className="md:col-span-2">
+              <Field label="GitHub README closing line">
+                <AdminInput
+                  value={(draft.readmeFooter as string) ?? ""}
+                  maxLength={200}
+                  onChange={(e) => set("readmeFooter", e.target.value)}
+                />
+              </Field>
+            </div>
             <Field label="Site title">
               <AdminInput
                 value={(draft.siteTitle as string) ?? ""}

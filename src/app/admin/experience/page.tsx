@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/admin-input";
 import { ArrayInput } from "@/components/admin/array-input";
 import { fieldErrors, experienceCreateSchema } from "@/lib/validations";
+import { formatPeriod } from "@/lib/profile/format";
 
 interface Experience {
   id: string;
@@ -23,6 +24,10 @@ interface Experience {
   role: string;
   location?: string;
   period?: string;
+  startDate?: string;
+  endDate?: string;
+  showOnCv?: boolean;
+  cvBulletCount?: number;
   type: "full-time" | "remote" | "freelance" | "contract" | "internship";
   bullets: string[];
   tech: string[];
@@ -72,7 +77,7 @@ export default function ExperienceAdminPage() {
               {r.role} <span className="text-text-tertiary">@</span> {r.company}
             </p>
             <p className="text-[10px] font-mono text-text-tertiary">
-              {r.period} · {r.location} · {r.type}
+              {formatPeriod(r)} · {r.location} · {r.type}
             </p>
           </div>
         )}
@@ -109,6 +114,10 @@ function ExperienceForm({
   const [role, setRole] = useState(initial?.role ?? "");
   const [location, setLocation] = useState(initial?.location ?? "");
   const [period, setPeriod] = useState(initial?.period ?? "");
+  const [startDate, setStartDate] = useState(initial?.startDate ?? "");
+  const [endDate, setEndDate] = useState(initial?.endDate ?? "");
+  const [showOnCv, setShowOnCv] = useState(initial?.showOnCv ?? true);
+  const [cvBulletCount, setCvBulletCount] = useState(initial?.cvBulletCount ?? 4);
   const [type, setType] = useState<Experience["type"]>(initial?.type ?? "full-time");
   const [bullets, setBullets] = useState<string[]>(initial?.bullets ?? []);
   const [tech, setTech] = useState<string[]>(initial?.tech ?? []);
@@ -121,6 +130,10 @@ function ExperienceForm({
       role,
       location,
       period,
+      startDate,
+      endDate,
+      showOnCv,
+      cvBulletCount,
       type,
       bullets: bullets.filter((s) => s.trim().length > 0),
       tech,
@@ -154,9 +167,29 @@ function ExperienceForm({
           <AdminInput value={location} onChange={(e) => setLocation(e.target.value)} />
         </div>
         <div>
-          <AdminLabel>Period</AdminLabel>
-          <AdminInput value={period} onChange={(e) => setPeriod(e.target.value)} />
+          <AdminLabel>Start month</AdminLabel>
+          <AdminInput
+            type="month"
+            value={startDate}
+            error={errors.startDate}
+            onChange={(e) => setStartDate(e.target.value)}
+          />
         </div>
+        <div>
+          <AdminLabel>End month (empty = present)</AdminLabel>
+          <AdminInput
+            type="month"
+            value={endDate}
+            error={errors.endDate}
+            onChange={(e) => setEndDate(e.target.value)}
+          />
+        </div>
+        {!startDate && (
+          <div>
+            <AdminLabel>Period text (if no start month)</AdminLabel>
+            <AdminInput value={period} onChange={(e) => setPeriod(e.target.value)} />
+          </div>
+        )}
         <div>
           <AdminLabel>Type</AdminLabel>
           <AdminSelect value={type} onChange={(e) => setType(e.target.value as Experience["type"])}>
@@ -168,6 +201,21 @@ function ExperienceForm({
         <div className="flex items-center gap-2 pt-5">
           <AdminSwitch checked={isVisible} onCheckedChange={setIsVisible} />
           <span className="text-xs text-text-secondary">Visible</span>
+        </div>
+        <div className="flex items-center gap-2 pt-5">
+          <AdminSwitch checked={showOnCv} onCheckedChange={setShowOnCv} />
+          <span className="text-xs text-text-secondary">Show on CV</span>
+        </div>
+        <div>
+          <AdminLabel>Bullets on the CV (from the top)</AdminLabel>
+          <AdminInput
+            type="number"
+            min={0}
+            max={20}
+            value={cvBulletCount}
+            error={errors.cvBulletCount}
+            onChange={(e) => setCvBulletCount(Number(e.target.value))}
+          />
         </div>
         <div className="md:col-span-2">
           <AdminLabel>Bullets</AdminLabel>

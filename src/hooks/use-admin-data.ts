@@ -1,7 +1,10 @@
 "use client";
 
-import { useQuery, type UseQueryOptions } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type UseQueryOptions } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { apiClient } from "@/lib/api-client";
+import type { CardStatus } from "@/lib/profile/linkedin";
+import { queryKeys } from "@/lib/query-keys";
 import type { SafeUser } from "@/lib/auth";
 
 export function useSessionQuery() {
@@ -10,6 +13,37 @@ export function useSessionQuery() {
     queryFn: () => apiClient.get("/api/auth/session"),
     retry: false,
     staleTime: 5 * 60 * 1000,
+  });
+}
+
+export interface ProfileSyncStatus {
+  github: { enabled: boolean; status: string; message: string; syncedAt: string | null };
+  cards: CardStatus[];
+}
+
+export function useProfileSyncQuery() {
+  return useQuery<ProfileSyncStatus>({
+    queryKey: queryKeys.profileSync(),
+    queryFn: () => apiClient.get("/api/admin/profile-sync"),
+    // Edits made on other admin pages must show up as soon as this one opens.
+    staleTime: 0,
+  });
+}
+
+type ProfileSyncAction = { action: "sync-github" } | { action: "confirm-cards"; keys: string[] };
+
+export function useProfileSyncMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ProfileSyncAction) =>
+      apiClient.post<ProfileSyncStatus>("/api/admin/profile-sync", body),
+    onSuccess: (data, body) => {
+      qc.setQueryData(queryKeys.profileSync(), data);
+      if (body.action === "confirm-cards") toast.success("Marked as updated");
+      else if (data.github.status === "failed") toast.error(data.github.message);
+      else toast.success(data.github.message);
+    },
+    onError: (e: Error) => toast.error(e.message),
   });
 }
 

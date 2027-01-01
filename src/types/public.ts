@@ -71,6 +71,7 @@ export interface PublicPublication {
   venue: string;
   year: string;
   doi?: string;
+  status?: string;
   description?: string;
 }
 

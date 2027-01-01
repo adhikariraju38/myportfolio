@@ -29,6 +29,8 @@ interface Project {
   coverImage?: ImageRef;
   orderIndex: number;
   isPublished: boolean;
+  showOnCv?: boolean;
+  showOnGithub?: boolean;
 }
 
 function slugify(s: string) {
@@ -115,6 +117,8 @@ function ProjectForm({
   const [github, setGithub] = useState(initial?.github ?? "");
   const [coverImage, setCoverImage] = useState<ImageRef | null>(initial?.coverImage ?? null);
   const [isPublished, setIsPublished] = useState(initial?.isPublished ?? true);
+  const [showOnCv, setShowOnCv] = useState(initial?.showOnCv ?? true);
+  const [showOnGithub, setShowOnGithub] = useState(initial?.showOnGithub ?? true);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const submit = () => {
@@ -129,6 +133,8 @@ function ProjectForm({
       github,
       coverImage: coverImage ?? {},
       isPublished,
+      showOnCv,
+      showOnGithub,
     };
     const errs = fieldErrors(projectCreateSchema, body);
     if (Object.keys(errs).length) {
@@ -204,9 +210,19 @@ function ProjectForm({
           value={coverImage ?? undefined}
           onChange={(v) => setCoverImage(v)}
         />
-        <div className="flex items-center gap-2 pt-5">
-          <AdminSwitch checked={isPublished} onCheckedChange={setIsPublished} />
-          <span className="text-xs text-text-secondary">Published</span>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-5">
+          {(
+            [
+              ["Published", isPublished, setIsPublished],
+              ["Show on CV", showOnCv, setShowOnCv],
+              ["Show on GitHub README", showOnGithub, setShowOnGithub],
+            ] as const
+          ).map(([label, checked, onChange]) => (
+            <div key={label} className="flex items-center gap-2">
+              <AdminSwitch checked={checked} onCheckedChange={onChange} />
+              <span className="text-xs text-text-secondary">{label}</span>
+            </div>
+          ))}
         </div>
       </div>
       <div className="mt-4 flex justify-end gap-2">

@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { siteSettings, homeSections, navMenuItems } from "@/lib/db/schema";
 import { serialize } from "@/lib/db/serialize";
 import { CACHE_TAGS } from "@/lib/cache-tags";
+import { resolveTokens } from "@/lib/profile/format";
 
 export type SerializedSiteSettings = Record<string, unknown>;
 export type SerializedHomeSection = Record<string, unknown>;
@@ -27,7 +28,11 @@ export const getSiteSettings = unstable_cache(
         .where(eq(siteSettings.key, "default"))
         .limit(1);
       if (!row) return null;
-      return serialize(row as Record<string, unknown>);
+      return resolveTokens(serialize(row as Record<string, unknown>), {
+        title: row.jobTitle,
+        headline: row.headline,
+        years: row.yearsExperience,
+      });
     } catch (err) {
       logDbError("site-settings", err);
       return null;

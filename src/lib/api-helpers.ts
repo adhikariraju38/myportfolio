@@ -1,6 +1,7 @@
 import "server-only";
+import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import type { ZodSchema } from "zod";
+import type { ZodSchema, ZodTypeDef } from "zod";
 import { getCurrentUser, type SafeUser } from "@/lib/auth";
 
 export function successResponse<T>(data: T, status = 200): Response {
@@ -32,6 +33,16 @@ function isSameOrigin(req: NextRequest): boolean {
     }
   }
   return getAllowedOrigins().includes(origin.replace(/\/$/, ""));
+}
+
+const MIN_SECRET_LENGTH = 32;
+
+/** Checks `Authorization: Bearer <secret>`. Unset or short secrets never match. */
+export function hasBearerSecret(req: NextRequest, secret: string | undefined): boolean {
+  if (!secret || secret.length < MIN_SECRET_LENGTH) return false;
+  const given = Buffer.from(req.headers.get("authorization") ?? "");
+  const expected = Buffer.from(`Bearer ${secret}`);
+  return given.length === expected.length && timingSafeEqual(given, expected);
 }
 
 export function getClientIp(req: NextRequest): string {
@@ -72,7 +83,7 @@ export function withSuperAdminAuth<Ctx extends RouteContext = RouteContext>(
 
 export async function parseBody<T>(
   req: NextRequest,
-  schema: ZodSchema<T>,
+  schema: ZodSchema<T, ZodTypeDef, unknown>,
 ): Promise<{ success: true; data: T } | { success: false; response: Response }> {
   let body: unknown;
   try {
