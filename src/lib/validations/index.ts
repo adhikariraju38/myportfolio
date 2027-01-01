@@ -10,6 +10,7 @@ export const heroUpdateSchema = z
     tagline: z.string().max(500),
     primaryCta: ctaSchema,
     secondaryCta: ctaSchema,
+    tertiaryCta: ctaSchema,
     enable3dCanvas: z.boolean(),
   })
   .partial();

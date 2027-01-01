@@ -84,7 +84,7 @@ export function AboutSection({ about }: AboutSectionProps) {
               <motion.div
                 key={stat.label}
                 variants={fadeInUp}
-                className="rounded-xl border border-border bg-bg-secondary/50 p-4 text-center"
+                className="rounded-xl border border-border bg-bg-secondary/50 p-4 text-center last:odd:col-span-2"
               >
                 <div className="font-display text-3xl font-bold text-accent">
                   <Counter value={stat.value} suffix={stat.suffix} />

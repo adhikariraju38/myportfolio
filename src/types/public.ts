@@ -8,6 +8,7 @@ export interface PublicHero {
   tagline?: string;
   primaryCta?: { label?: string; href?: string };
   secondaryCta?: { label?: string; href?: string };
+  tertiaryCta?: { label?: string; href?: string };
   enable3dCanvas?: boolean;
 }
 
