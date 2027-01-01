@@ -1,5 +1,9 @@
 {
   "framework": "nextjs",
+  "regions": ["sin1"],
+  "functions": {
+    "src/app/**/*": { "maxDuration": 60 }
+  },
   "crons": [
     {
       "path": "/api/cron/readme-sync",
